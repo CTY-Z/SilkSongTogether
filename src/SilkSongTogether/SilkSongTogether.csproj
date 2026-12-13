@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../SilksongPath.props" Condition="Exists('../../SilksongPath.props')" />
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Version>0.1.0</Version>
+    <ManagedDir>$(SilksongFolder)/Hollow Knight Silksong_Data/Managed</ManagedDir>
+    <LoaderDir>$(SilksongFolder)/BepInEx/core</LoaderDir>
+    <SilksongPluginsFolder Condition="'$(SilksongPluginsFolder)' == ''">$(SilksongFolder)/BepInEx/plugins</SilksongPluginsFolder>
+  </PropertyGroup>
+
+  <!-- Only the plugin is deployed. The game and BepInEx supply these assemblies. -->
+  <ItemGroup>
+    <Reference Include="$(LoaderDir)/BepInEx.dll;$(LoaderDir)/0Harmony.dll" Private="false" />
+    <Reference Include="$(ManagedDir)/UnityEngine.dll;$(ManagedDir)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)/UnityEngine.IMGUIModule.dll;$(ManagedDir)/UnityEngine.InputLegacyModule.dll;$(ManagedDir)/UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)/Assembly-CSharp.dll;$(ManagedDir)/PlayMaker.dll" Private="false" />
+    <Reference Include="$(ManagedDir)/com.rlabrecque.steamworks.net.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckLocalGame" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ManagedDir)/Assembly-CSharp.dll')"
+           Text="Set SilksongFolder in SilksongPath.props at the repository root or pass -p:SilksongFolder=... ." />
+    <Error Condition="!Exists('$(LoaderDir)/BepInEx.dll') Or !Exists('$(LoaderDir)/0Harmony.dll')"
+           Text="Install BepInExPack Silksong in the game directory first." />
+  </Target>
+
+  <Target Name="DeployPlugin" AfterTargets="Build" Condition="'$(DeployMod)' == 'true'">
+    <Error Condition="!Exists('$(SilksongPluginsFolder)')" Text="Missing plugin directory: $(SilksongPluginsFolder)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(SilksongPluginsFolder)/$(AssemblyName)" />
+    <Message Importance="high" Text="Deployed $(TargetFileName) to $(SilksongPluginsFolder)/$(AssemblyName)" />
+  </Target>
+</Project>

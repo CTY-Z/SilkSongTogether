@@ -1,0 +1,32 @@
+# Local downloads, extracted tools and machine-specific configuration
+/Tools/
+/.local/
+SilksongPath.props
+
+# Build and packaging output
+**/[Bb]in/
+**/[Oo]bj/
+/artifacts/
+**/thunderstore/temp/
+**/thunderstore/dist/
+TestResults/
+*.nupkg
+*.snupkg
+
+# Game files, decompiled sources and runtime data
+/Managed/
+/BepInEx/
+/Decompiled/
+*.dll
+*.exe
+*.pdb
+*.log
+
+# IDE and OS metadata
+.vs/
+.idea/
+.env
+*.user
+*.suo
+Thumbs.db
+.DS_Store
